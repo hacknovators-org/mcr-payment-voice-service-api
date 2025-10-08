@@ -10,7 +10,7 @@ namespace MicrVoicePaymentsService.Shared.Options;
 public sealed class SpeechSettings
 {
     [Required] public string SpeechKey { get; init; } = default!;
-    [Required] public string SpeechRegion { get; init; } = "westeurope";
+    [Required] public string SpeechRegion { get; init; } = "northeurope";
 
 
     public string? Language { get; init; } = "en-US";
