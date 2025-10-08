@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("micr-voice-payments-service")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+96bfe9994e0ef62be3800668e9bd65298f6a4960")]
 [assembly: System.Reflection.AssemblyProductAttribute("micr-voice-payments-service")]
 [assembly: System.Reflection.AssemblyTitleAttribute("micr-voice-payments-service")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
