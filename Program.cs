@@ -1,9 +1,9 @@
 using MicrVoicePaymentsService.Services.Payments.Infrastructure.Messaging;
 using MicrVoicePaymentsService.Services.Voice.Infrastructure.Speech;
+using MicrVoicePaymentsService.Services.Payments.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddCors(options =>
@@ -15,6 +15,7 @@ builder.Services.AddCors(options =>
 });
 builder.Services.AddServiceBus(builder.Configuration);
 builder.Services.AddVoiceModule(builder.Configuration);
+builder.Services.AddAuthServices(builder.Configuration);
 
 var app = builder.Build();
 
@@ -27,6 +28,8 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors();
 app.UseStaticFiles();
+app.UseRouting();
+app.UseMiddleware<AuthMiddleware>();
 app.MapControllers();
 
 // Serve the test HTML file

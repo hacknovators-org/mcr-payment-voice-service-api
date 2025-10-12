@@ -16,7 +16,7 @@ public sealed class AzureSpeechTranscriber : ITranscriptionService
         _logger = logger;
     }
 
-    public async Task<string> TranscribeOnceAsync(Strea m wavFile, CancellationToken ct = default)
+    public async Task<string> TranscribeOnceAsync(Stream  wavFile, CancellationToken ct = default)
     {
         var tempPath = Path.Combine(Path.GetTempPath(), $"voice_{Guid.NewGuid():N}.wav");
         

@@ -1,32 +1,82 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Voice Payment Test</title>
     <style>
-        body { font-family: Arial, sans-serif; max-width: 800px; margin: 0 auto; padding: 20px; }
-        .container { background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 10px 0; }
-        button { padding: 10px 20px; margin: 5px; border: none; border-radius: 4px; cursor: pointer; }
-        .record { background: #4CAF50; color: white; }
-        .stop { background: #f44336; color: white; }
-        .process { background: #2196F3; color: white; }
-        .result { background: white; padding: 15px; border-radius: 4px; margin: 10px 0; }
-        .error { background: #ffebee; border-left: 4px solid #f44336; }
-        .success { background: #e8f5e8; border-left: 4px solid #4CAF50; }
-        .status { font-weight: bold; margin: 10px 0; }
-        pre { background: #f0f0f0; padding: 10px; border-radius: 4px; overflow-x: auto; }
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .record {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .stop {
+            background: #f44336;
+            color: white;
+        }
+
+        .process {
+            background: #2196F3;
+            color: white;
+        }
+
+        .result {
+            background: white;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+
+        .error {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+        }
+
+        .success {
+            background: #e8f5e8;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .status {
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        pre {
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
     </style>
 </head>
+
 <body>
     <h1>Voice Payment Command Test</h1>
-    
-    <div class="container">
-        <h3>User Session</h3>
-        <div id="userInfo" class="status">Loading user session...</div>
-        <button id="loadUserBtn" class="process">🔄 Refresh Session</button>
-    </div>
-    
+
     <div class="container">
         <h3>Voice Recording</h3>
         <button id="testBtn" class="process">🔧 Test API</button>
@@ -64,7 +114,8 @@
             <li><strong>Luhya:</strong> "Khusia tsimbeka 300 khu John"</li>
             <li><strong>Natural Speech:</strong> "Tuma pesa kwa Collins", "Rora mbesa"</li>
         </ul>
-        <p><strong>Flexible Commands:</strong> The system understands natural variations like amounts without "shilingi", names without strict formatting, and context-aware language mixing.</p>
+        <p><strong>Flexible Commands:</strong> The system understands natural variations like amounts without
+            "shilingi", names without strict formatting, and context-aware language mixing.</p>
     </div>
 
     <div class="container">
@@ -73,23 +124,18 @@
     </div>
 
     <script>
-        let mediaRecorder, audioChunks = [], recordedBlob;
+        let mediaRecorder, audioChunks = [], recordedBlob, currentUser = null;
         const testBtn = document.getElementById('testBtn');
         const recordBtn = document.getElementById('recordBtn');
         const stopBtn = document.getElementById('stopBtn');
         const processBtn = document.getElementById('processBtn');
-        const loadUserBtn = document.getElementById('loadUserBtn');
         const status = document.getElementById('status');
         const results = document.getElementById('results');
-        const userInfo = document.getElementById('userInfo');
 
         testBtn.addEventListener('click', testAPI);
         recordBtn.addEventListener('click', startRecording);
         stopBtn.addEventListener('click', stopRecording);
         processBtn.addEventListener('click', processCommand);
-        loadUserBtn.addEventListener('click', loadUserSession);
-
-        loadUserSession();
 
         async function testAPI() {
             try {
@@ -101,37 +147,7 @@
             }
         }
 
-        async function loadUserSession() {
-            try {
-                const userId = 'a1bb0e72-f683-4080-bb4a-ce3d5cb2133c';
-                
-                // Wait a bit for session to be cached if needed
-                await new Promise(resolve => setTimeout(resolve, 1000));
-                
-                const response = await fetch(`/api/sessions/${userId}`);
-                
-                if (response.ok) {
-                    const result = await response.json();
-                    if (result.success) {
-                        userInfo.innerHTML = `
-                            <strong>User Session Active</strong><br>
-                            User ID: ${result.data.userId}<br>
-                            Token Expires: ${new Date(result.data.expiresIn).toLocaleString()}
-                        `;
-                        userInfo.style.color = '#4CAF50';
-                    } else {
-                        userInfo.innerHTML = `<strong>No Active Session:</strong> ${result.message}`;
-                        userInfo.style.color = '#f44336';
-                    }
-                } else {
-                    userInfo.innerHTML = '<strong>Session Check Failed</strong>';
-                    userInfo.style.color = '#f44336';
-                }
-            } catch (error) {
-                userInfo.innerHTML = `<strong>Error:</strong> ${error.message}`;
-                userInfo.style.color = '#f44336';
-            }
-        }
+
 
         async function startRecording() {
             try {
@@ -227,20 +243,20 @@
             const ratio = buffer.sampleRate / sampleRate;
             const newLength = Math.floor(channelData.length / ratio);
             const samples = new Int16Array(newLength);
-            
+
             for (let i = 0; i < newLength; i++) {
                 const s = Math.max(-1, Math.min(1, channelData[Math.floor(i * ratio)]));
                 samples[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
             }
-            
+
             const dataSize = samples.length * 2;
             const buf = new ArrayBuffer(44 + dataSize);
             const view = new DataView(buf);
-            
+
             const writeStr = (offset, str) => {
                 for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
             };
-            
+
             writeStr(0, 'RIFF');
             view.setUint32(4, 36 + dataSize, true);
             writeStr(8, 'WAVE');
@@ -254,11 +270,11 @@
             view.setUint16(34, 16, true);
             writeStr(36, 'data');
             view.setUint32(40, dataSize, true);
-            
+
             for (let i = 0; i < samples.length; i++) {
                 view.setInt16(44 + i * 2, samples[i], true);
             }
-            
+
             return buf;
         }
 
@@ -268,4 +284,5 @@
         }
     </script>
 </body>
+
 </html>
