@@ -14,7 +14,7 @@ public static class SpeechRegistrationExtensions
         
         services.AddSingleton(settings);
         services.AddScoped<ITranscriptionService, AzureSpeechTranscriber>();
-        services.AddScoped<ICommandBuilder, RegexCommandBuilder>();
+        services.AddScoped<ICommandBuilder, IntelligentCommandBuilder>();
         services.AddScoped<IVoiceCommandProcessor, VoiceCommandProcessor>();
         
         return services;

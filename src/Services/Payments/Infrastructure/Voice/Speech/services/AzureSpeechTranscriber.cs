@@ -16,7 +16,7 @@ public sealed class AzureSpeechTranscriber : ITranscriptionService
         _logger = logger;
     }
 
-    public async Task<string> TranscribeOnceAsync(Stream wavFile, CancellationToken ct = default)
+    public async Task<string> TranscribeOnceAsync(Strea m wavFile, CancellationToken ct = default)
     {
         var tempPath = Path.Combine(Path.GetTempPath(), $"voice_{Guid.NewGuid():N}.wav");
         
@@ -32,10 +32,10 @@ public sealed class AzureSpeechTranscriber : ITranscriptionService
             using var audioConfig = AudioConfig.FromWavFileInput(tempPath);
             using var recognizer = new SpeechRecognizer(config, audioConfig);
 
-            if (_settings.PhraseHints?.Length > 0)
+            if (_settings.PhraseHints?.ContainsKey(_settings.Language) == true)
             {
                 var phraseList = PhraseListGrammar.FromRecognizer(recognizer);
-                foreach (var phrase in _settings.PhraseHints)
+                foreach (var phrase in _settings.PhraseHints[_settings.Language])
                     phraseList.AddPhrase(phrase);
             }
 
